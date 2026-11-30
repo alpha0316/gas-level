@@ -55,13 +55,13 @@ export function WeekCard({ level }: { level: number }) {
       <div className="tt"><b>This Week</b><span>30th Nov - 6th Dec</span></div>
       <div className="bars" aria-hidden="true">
         {days.map((d, i) => (
-          <div key={i} style={{ width: BAR_W[i] }}>
+          <div key={i} style={{ maxWidth: BAR_W[i] }}>
             <i style={{ height: Math.min(42, d.kg * px), background: COLOUR[d.severity], bottom: d.severity === 'ok' ? 0 : -1 }} />
           </div>
         ))}
       </div>
-      <svg className="avg" viewBox="0 0 158 9" aria-hidden="true" style={{ top: 73 + 42 - Math.min(42, rate * px) - 4.5 }}>
-        <path d="M0 0.5l5 4-5 4z" fill="#C7CBD1" /><line x1="8" y1="4.5" x2="158" y2="4.5" stroke="#C7CBD1" strokeWidth="1" strokeDasharray="2 2" />
+      <svg className="avg" aria-hidden="true" style={{ top: 73 + 42 - Math.min(42, rate * px) - 4.5 }}>
+        <path d="M0 0.5l5 4-5 4z" fill="#C7CBD1" /><line x1="8" y1="4.5" x2="100%" y2="4.5" stroke="#C7CBD1" strokeWidth="1" strokeDasharray="2 2" />
       </svg>
       <p className="sr">{`This week you used ${kgUsed(level).toFixed(1)} kg, about ${rate.toFixed(2)} kg a day. Heaviest day: ${DAY_LONG[peak]}.`}</p>
       <div className="days" aria-hidden="true">

@@ -7,13 +7,15 @@ import { ExpandIcon, HelpIcon } from './components/Icons';
 import { BottomSheet } from './sheets/BottomSheet';
 import { OrderSheet } from './sheets/OrderSheet';
 import { ScheduleSheet } from './sheets/ScheduleSheet';
+import { MotionSheet } from './sheets/MotionSheet';
 import { HelpSheet } from './sheets/HelpSheet';
 import { CAP_KG, clamp, kgLeft } from './lib/gas';
 import { OrdersPanel } from './components/OrdersPanel';
 import { type Order, newOrder, sampleOrders } from './lib/orders';
 import { requestTiltPermission, startTilt, tiltDragHandlers, tiltNeedsPermission } from './lib/tilt';
 
-type Sheet = null | 'order' | 'schedule' | 'help';
+type Sheet = null | 'order' | 'schedule' | 'help' | 'motion';
+const DENIED = 'Motion is off · close Safari fully, then reopen';
 
 export default function App() {
   const [level, setLevel] = useState(0.68);
@@ -28,7 +30,17 @@ export default function App() {
 
   useEffect(() => { startTilt();
     if (!window.isSecureContext && matchMedia('(pointer: coarse)').matches) setTiltNote('Tilt needs the https link');
-    else setAskTilt(tiltNeedsPermission());
+    else if (tiltNeedsPermission()) {
+      // without a tap this only succeeds if access was already given, so no one is asked twice
+      let gone = false;
+      requestTiltPermission().then(r => {
+        if (gone || r === 'granted') return;
+        if (r === 'denied') { setTiltNote(DENIED); return; }
+        setAskTilt(true);
+        open('motion');
+      });
+      return () => { gone = true; };
+    }
   }, []);
   useEffect(() => {
     if (!full) return;
@@ -37,6 +49,12 @@ export default function App() {
   }, [full, sheet]);
 
   const open = (s: Sheet) => { setSheetKey(k => k + 1); setShown(s); setSheet(s); };
+  const allowMotion = async () => {
+    const r = await requestTiltPermission();
+    setAskTilt(r === 'ask');
+    if (r === 'denied') setTiltNote(DENIED);
+    setSheet(s => (s === 'motion' ? null : s));
+  };
   const close = useCallback(() => setSheet(null), []);
   const closeFull = useCallback(() => setFull(false), []);
   const cardRef = useRef<HTMLElement>(null);
@@ -64,7 +82,7 @@ export default function App() {
         <div className="content">
           <section className="card cyl-card" aria-label="Cylinder" ref={cardRef}>
             {askTilt && (
-              <button className="pill tilt-pill" onClick={async () => { const ok = await requestTiltPermission(); setAskTilt(false); if (!ok) setTiltNote('Motion access was declined'); }}>Enable tilt</button>
+              <button className="pill tilt-pill" onClick={allowMotion}>Enable tilt</button>
             )}
             {tiltNote && <span className="pill tilt-pill" role="status">{tiltNote}</span>}
             <button className="round-btn expand" aria-label="Open the cylinder full screen" onClick={() => setFull(true)}><ExpandIcon /></button>
@@ -96,6 +114,7 @@ export default function App() {
         <div key={sheetKey}>
           {shown === 'order' && <OrderSheet level={level} onClose={close} onSchedule={() => open('schedule')} onPlaced={(kg, now) => addOrder(newOrder(kg, new Date(), now ? 'progress' : 'scheduled', now ? undefined : 'We will call to agree a delivery time'))} />}
           {shown === 'schedule' && <ScheduleSheet level={level} onClose={close} onSaved={(at, instant, note) => addOrder(newOrder(fillKg, at, instant ? 'progress' : 'scheduled', note))} />}
+          {shown === 'motion' && <MotionSheet onAllow={allowMotion} onSkip={close} />}
           {shown === 'help' && <HelpSheet onClose={close} />}
         </div>
       </BottomSheet>

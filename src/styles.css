@@ -81,20 +81,22 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 
 /* week + rate */
 .row{display:flex;gap:18px;flex:none}
-.mini{height:145px;flex:1;min-width:0}
+.mini{height:145px;flex:1;min-width:0;container-type:inline-size}
 .mini .tt{position:absolute;left:11px;top:10px;display:flex;flex-direction:column;gap:3px}
 .mini .tt b{font-size:14px;font-weight:600}
-.mini .tt span{font-size:12px;color:var(--ink-40);text-transform:uppercase}
-.bars{position:absolute;left:16px;top:73px;height:42px;display:flex;gap:11px}
-.bars div{width:10px;height:100%;border-radius:24px;background:var(--track);position:relative;overflow:hidden}
+.mini .tt span{font-size:min(12px, 7.9cqi);white-space:nowrap;color:var(--ink-40);text-transform:uppercase}
+/* bars and day letters share the same seven columns, so they line up at any card width */
+.bars,.days{position:absolute;left:10px;right:10px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));justify-items:center}
+.bars{top:73px;height:42px}
+.bars div{width:calc(100% - 4px);height:100%;border-radius:24px;background:var(--track);position:relative;overflow:hidden}
 .bars i{position:absolute;left:0;right:0;bottom:0;border-radius:24px;transition:height .45s cubic-bezier(.2,.8,.2,1), background-color .3s}
 .avg{transition:top .45s cubic-bezier(.2,.8,.2,1)}
 #needle,.needle{transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
 .days span{transition:background-color .3s}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.avg{position:absolute;left:1px;top:86px;width:158px;height:9px;pointer-events:none}
-.days{position:absolute;left:10px;top:120px;display:flex;gap:4px}
-.days span{font-family:var(--f-round);font-weight:500;font-size:10px;color:var(--ink-60);background:var(--card-bg);border:1px solid rgba(0,0,0,.05);border-radius:12px;padding:2px 5px;min-width:16px;text-align:center}
+.avg{position:absolute;left:1px;top:86px;width:calc(100% - 2px);height:9px;pointer-events:none}
+.days{top:120px}
+.days span{font-family:var(--f-round);font-weight:500;font-size:10px;color:var(--ink-60);background:var(--card-bg);border:1px solid rgba(0,0,0,.05);border-radius:12px;padding:2px 0;width:calc(100% - 1.5px);max-width:20px;text-align:center}
 .days span.on{background:var(--chip-on)}
 .gauge{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 
@@ -224,6 +226,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 .sheet .go:active:not(:disabled){transform:scale(.98)}
 .done{text-align:center;padding:10px 0 4px}
 .done .tick{width:56px;height:56px;border-radius:50%;background:#E8F9EC;display:grid;place-items:center;margin:4px auto 12px}
+.motion-ic{background:#E8F1FF!important;color:#006FFD}
 .sheet.how{background:#FFFDF4;padding:12px 18px 34px}
 .sheet.how h3{text-align:center;font-size:21px;font-weight:600;letter-spacing:-.01em;margin:18px 0 24px;padding:0 44px;text-wrap:balance}
 .how-x{position:absolute;right:14px;top:14px;width:42px;height:42px;border-radius:50%;background:#fff;border:0;display:grid;place-items:center;padding:0;box-shadow:0 6px 16px rgba(12,12,13,.1), 0 1px 3px rgba(12,12,13,.06)}

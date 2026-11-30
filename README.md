@@ -13,7 +13,7 @@ npm run preview    # serve dist/ locally
 ```
 
 To view it on a phone on the same Wi-Fi, run `npm run dev` and open the `Network` URL it prints.
-Phones only share motion over **https**. To test tilt, run `npm run dev:phone`, open its `https` Network URL, accept the self-signed certificate warning, then tap **Enable tilt** (iPhone).
+Phones only share motion over **https**. To test tilt, run `npm run dev:phone`, open its `https` Network URL, accept the self-signed certificate warning, then tap **Turn on motion** (iPhone).
 
 ## Deploy
 

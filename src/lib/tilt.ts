@@ -84,17 +84,18 @@ type IOSOrientation = typeof DeviceOrientationEvent & { requestPermission?: () =
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 export const tiltNeedsPermission = () =>
   isIOS() && typeof DeviceOrientationEvent !== 'undefined' && typeof (DeviceOrientationEvent as IOSOrientation).requestPermission === 'function';
-export async function requestTiltPermission(): Promise<boolean> {
+/** 'ask' means iOS refused because there was no tap yet, so nobody has been asked. */
+export async function requestTiltPermission(): Promise<'granted' | 'denied' | 'ask'> {
   try {
-    if ((await (DeviceOrientationEvent as IOSOrientation).requestPermission!()) !== 'granted') return false;
+    if ((await (DeviceOrientationEvent as IOSOrientation).requestPermission!()) !== 'granted') return 'denied';
     // Safari can ignore a listener added before permission, so attach it again
     removeEventListener('deviceorientation', onOrientation);
     addEventListener('deviceorientation', onOrientation);
     removeEventListener('devicemotion', onMotion);
     addEventListener('devicemotion', onMotion);
-    return true;
+    return 'granted';
   }
-  catch { return false; }
+  catch { return 'ask'; }
 }
 
 /** Sideways drag tilts the liquid. Returns pointer handlers to spread onto an element. */
